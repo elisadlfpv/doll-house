@@ -13,10 +13,10 @@ const PITCH = Math.atan2(TOP - EAVE, D / 2 - 3);
 const wood = (label, color = '#d9a766') => ({ label, color, kind: 'wood' });
 const paint = (label, color) => ({ label, color, kind: 'paint' });
 export const HOUSE_PARTS = {
-  front: paint('Front', '#b98ac0'), sides: paint('Sides and back', '#eb9fc9'), roof: paint('Roof', '#1c5ea3'), chimneys: paint('Chimneys', '#1d62bd'),
-  frames: paint('Window frames and porch', '#f4efe2'), door: paint('Front door', '#c9102b'), panelInside: paint('Inside of front', '#e9cf35'),
-  gl: paint('Downstairs left walls', '#e9cf35'), gr: paint('Downstairs right walls', '#e9cf35'),
-  fl: paint('Upstairs left walls', '#e9cf35'), fr: paint('Upstairs right walls', '#e9cf35'), attic: paint('Attic walls', '#e9cf35'),
+  front: paint('Front', '#b98ac0'), sides: paint('Sides and back', '#e2c0d2'), roof: paint('Roof', '#1c5ea3'), chimneys: paint('Chimneys', '#1d62bd'),
+  frames: paint('Window frames and porch', '#f4efe2'), door: paint('Front door', '#c9102b'), panelInside: paint('Inside of front', '#e9da83'),
+  gl: paint('Downstairs left walls', '#dec86a'), gr: paint('Downstairs right walls', '#dec86a'),
+  fl: paint('Upstairs left walls', '#dec86a'), fr: paint('Upstairs right walls', '#dec86a'), attic: paint('Attic walls', '#dec86a'),
   floor0: wood('Downstairs floor'), floor1: wood('Upstairs floor'), floor2: wood('Attic floor'), trim: wood('Base and trim', '#c18a4c'),
   grass: { label: 'Grass', color: '#86983a', kind: 'grass' },
 };
