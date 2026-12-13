@@ -2,11 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { loadTextures, PATTERNS, setPattern } from './materials.js';
 import { CATALOGUE, buildItem } from './furniture.js';
-import { SWATCHES, hexOf, chipCSS } from './ui/parts.js';
-import * as uiCurrent from './ui/current.js';
-import * as uiBar from './ui/bar.js';
-import * as uiSidebar from './ui/sidebar.js';
-import * as uiBubble from './ui/bubble.js';
+import { hexOf } from './ui/parts.js';
+import { mount } from './ui/bubble.js';
 import { buildMeadow } from './meadow.js';
 import { buildHouse, HOUSE_PARTS, ROOMS, FOOT, GARDEN } from './house.js';
 
@@ -172,11 +169,11 @@ function select(s, part) {
   if (s && s !== 'house' && !part) for (const [k, p] of Object.entries(partsOf(s))) if (p.kind === 'fabric') { activePart = k; break; }
   placeRing(); ui?.render(); dirty = true;
 }
-// Everything a version of the UI needs to know about what is selected ('house' when nothing is).
+// Everything the controls need to know about what is selected ('house' when nothing is).
 function describe() {
   const s = selected || 'house', parts = partsOf(s), mats = matsOf(s), def = s !== 'house' && CATALOGUE[s.userData.type];
   if (!parts[activePart]) activePart = Object.keys(parts)[0];
-  const list = Object.entries(parts).map(([k, p]) => ({ key: k, label: p.label, kind: p.kind, hex: hexOf(mats[k]), css: chipCSS(mats[k]), pattern: mats[k].userData.pattern,
+  const list = Object.entries(parts).map(([k, p]) => ({ key: k, label: p.label, kind: p.kind, hex: hexOf(mats[k]), pattern: mats[k].userData.pattern,
     changed: hexOf(mats[k]) !== p.color || (p.kind === 'fabric' && mats[k].userData.pattern !== p.pattern) }));
   return { item: !!def, name: def ? def.name : 'House', guess: def?.guess, parts: list, active: list.find(p => p.key === activePart), angle: def ? Math.round(((s.rotation.y * 180 / Math.PI) % 360 + 360) % 360) : 0 };
 }
@@ -206,9 +203,9 @@ let animate = true;
 let fly = null, walking = null; const EYE = 7.5;
 const VIEWS = { house: { name: 'Whole house', t: [0, 23, 0], d: [-.05, .07, 1], r: 66 }, back: { name: 'Back', t: [0, 24, 0], d: [-.3, .12, -1], r: 50 }, side: { name: 'Side', t: [0, 24, 0], d: [1, .1, .12], r: 46 } };
 for (const r of ROOMS) VIEWS[r.id] = { name: r.name, room: r, t: [(r.x0 + r.x1) / 2, r.y + (r.id === 'attic' ? 4 : 7), -2], d: [0, .16, 1], r: r.id === 'attic' ? 24 : (r.x1 - r.x0) / 2 + 2 };
-let focusRoom = null, lastView = 'house';
+let focusRoom = null;
 function goTo(k, instant) {
-  const v = VIEWS[k]; lastView = k; focusRoom = v.room || null;
+  const v = VIEWS[k]; focusRoom = v.room || null;
   if (v.room && !walking) setOpen(v.room.id === 'attic' ? ['roof'] : ['left', 'right'], 1);
   if (walking) { if (v.room) return startWalk(v.room); stopWalk(); }
   const i = ui.insets(), wide = Math.max(.35, (innerWidth - i.left - i.right) / innerWidth), tall = Math.max(.3, (innerHeight - i.top - i.bottom) / innerHeight), f = Math.tan(camera.fov * Math.PI / 360);
@@ -313,7 +310,7 @@ function remove(it) { items.filter(i => i.userData.host === it.userData.id).forE
 function duplicate(it) { const n = add(it.userData.type, look(it)); n.rotation.y = it.rotation.y; const p = it.position.clone(); p.y += .2; settle(n, freeSpot(n, roomAt(p))); select(n); touch(); commit(); }
 const act = { left: it => turn(it, Math.PI / 4), right: it => turn(it, -Math.PI / 4), copy: duplicate, remove };
 
-// One set of actions for every version: markup only has to carry the right data attribute.
+// One set of actions for all controls: markup only has to carry the right data attribute.
 root.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.add) addItem(d.add);
@@ -322,18 +319,14 @@ root.addEventListener('click', e => {
   else if ('walk' in d) walking ? stopWalk() : startWalk();
   else if ('undo' in d) undo();
   else if ('reset' in d) reset();
-  else if ('house' in d) { anchor = null; select('house', d.house); }
-  else if ('close' in d) select(null);
   else if (d.tool && selected && selected !== 'house') { act[d.tool](selected); commit(); ui.render(); }
   else if (d.part || d.color || d.pattern || 'original' in d) colourPart(b);
 });
 root.addEventListener('input', e => {
-  if (e.target.type === 'color') { paintPart(e.target.value); ui.tint?.(describe()); }
-  if ('turn' in e.target.dataset) turn(selected, e.target.value * Math.PI / 180 - selected.rotation.y);
+  if (e.target.type === 'color') paintPart(e.target.value);
 });
 root.addEventListener('change', e => {
-  if ('view' in e.target.dataset) { goTo(e.target.value); e.target.value = ''; canvas.focus(); }
-  else if (e.target.type === 'color' || 'turn' in e.target.dataset) { commit(); ui.render(); }
+  if (e.target.type === 'color') { commit(); ui.render(); }
 });
 
 // ---------- keys and buttons ----------
@@ -366,24 +359,16 @@ function thumbnails() {
   }
 }
 function resize() { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; frameView(); dirty = true; }
-// Centre the scene in the space the current version leaves free.
+// Centre the scene in the space the controls leave free.
 function frameView() { const i = ui.insets(); camera.setViewOffset(innerWidth, innerHeight, (i.right - i.left) / 2, (i.bottom - i.top) / 2, innerWidth, innerHeight); camera.updateProjectionMatrix(); }
 
-// ---------- the four versions (temporary: drop the picker and the unused modules once one is chosen) ----------
-const VERSIONS = { current: uiCurrent, bar: uiBar, sidebar: uiSidebar, bubble: uiBubble }, PICK = 'dollhouse-ui';
+// ---------- controls ----------
 let ui = null;
 const app = {
   catalogue: CATALOGUE, patterns: PATTERNS, views: VIEWS, rooms: ROOMS, thumbs, describe, anchorPoint,
   get selected() { return selected; }, get open() { return { panels: open.left && open.right, door: open.door, roof: open.roof }; }, get walking() { return !!walking; },
   get canUndo() { return history.length > 0; }, get dragging() { return !!drag?.moved; },
 };
-function useVersion(name) {
-  const first = !ui; root.className = 'ui-' + name; root.replaceChildren(); document.documentElement.dataset.ui = name;
-  const mod = VERSIONS[name]; ui = mod.mount(root, app); $('#picker').value = name; try { localStorage.setItem(PICK, name); } catch { }
-  document.documentElement.style.setProperty('--backdrop', mod.backdrop);
-  ui.render(); if (!first) { resize(); if (!walking) goTo(lastView, true); }
-}
-$('#picker').addEventListener('change', e => { useVersion(e.target.value); canvas.focus(); });
 addEventListener('resize', resize);
 
 // The grass moves about 30 times a second, unless the visitor prefers less motion or the computer is struggling.
@@ -407,11 +392,10 @@ function frame(now) {
 
 try {
   await loadTextures(); house = buildHouse(); meadow = buildMeadow(house.mats.grass, FOOT); scene.add(house.root, meadow.root); thumbnails();
-  let pick = new URLSearchParams(location.search).get('ui'); try { pick ||= localStorage.getItem(PICK); } catch { }
-  useVersion(VERSIONS[pick] ? pick : 'bar'); resize();
+  ui = mount(root, app); ui.render(); resize();
   let saved = null; try { saved = JSON.parse(localStorage.getItem(SAVE)); } catch { }
   if (saved?.items) restore(saved); else { starter(); syncOpen(); }
   for (const k of Object.keys(open)) house.pose(k, open[k]);
   goTo('house', true); commit(); touch(); requestAnimationFrame(frame); $('#loading').classList.add('done');
-  window.dollhouse = { renderer, scene, camera, controls, house, get items() { return items; }, goTo, open, app, useVersion };
+  window.dollhouse = { renderer, scene, camera, controls, house, get items() { return items; }, goTo, open, app };
 } catch (e) { $('#loading').textContent = 'Something went wrong while loading: ' + e.message; throw e; }

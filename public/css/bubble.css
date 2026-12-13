@@ -1,4 +1,4 @@
-.ui-bubble {
+.ui {
   .corner { position: fixed; top: 16px; left: 16px; display: flex; gap: 8px; }
   .corner .pill, .corner .round { height: 40px; background: var(--card); box-shadow: var(--float); } .corner .round { width: 40px; } .corner .pill { padding: 0 18px 0 13px; } .corner [data-walk] { padding: 0 18px; }
   .corner button:hover, .corner [aria-expanded=true] { background: var(--press); }

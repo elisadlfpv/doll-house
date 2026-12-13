@@ -13,12 +13,8 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 #loading { position: fixed; inset: 0; display: grid; place-items: center; background: var(--backdrop); padding: 20px; text-align: center; color: var(--grey); }
 #loading.done { display: none; }
 
-/* temporary version picker */
-#picker { position: fixed; top: 16px; right: 16px; height: 32px; border: 0; background: #fdfcfacc; color: var(--text); font-size: 13px; padding: 0 8px; cursor: pointer; border-radius: 8px; }
-#picker:hover { color: var(--text); }
-
-/* pieces shared by the three new versions */
-.ui-bar, .ui-sidebar, .ui-bubble {
+/* controls */
+.ui {
   svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   svg.ring { stroke: none; }
   h2 { margin: 0; font-size: 13px; font-weight: 500; color: var(--grey); }

@@ -1,7 +1,6 @@
-// Version 3: almost nothing on screen. Controls appear in a small bubble beside whatever is clicked.
+// Almost nothing on screen. Controls appear in a small bubble beside whatever is clicked.
 import { set, reveal, fabrics, dots, icon, toolButtons, OPEN, thing } from './parts.js';
 
-export const backdrop = '#efedea';
 export function mount(root, app) {
   root.innerHTML = `<div class="corner"><button class="pill" data-menu="add">${icon.plus}Add</button><button class="round" data-menu="house" title="House" aria-label="House">${icon.house}</button><button class="round" data-undo title="Undo" aria-label="Undo">${icon.undo}</button><button class="pill" data-walk>Step outside</button></div>
     <section class="pop" hidden></section><section class="bubble" hidden aria-label="Colours"></section>`;
