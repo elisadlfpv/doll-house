@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { paperBy, patternTexture } from './motifs.js';
 
 // Fabrics are cropped straight from the photographs. w/h = size of the crop in cm.
 export const PATTERNS = {
@@ -60,7 +61,31 @@ export function makeMaterial(def) {
   const m = new THREE.MeshStandardMaterial({ color: def.color, roughness: def.kind === 'paint' ? .55 : def.kind === 'fabric' ? .95 : .7, metalness: 0 });
   if (def.kind === 'wood') m.map = tex.wood;
   if (def.kind === 'fabric') setPattern(m, def.pattern || 'plain');
+  papered(m); setPaper(m, def.paper);
   return m;
+}
+
+// Wallpaper lies over whatever colour, grain or fabric is underneath. It is measured in cm from the piece itself,
+// so it always hangs upright and keeps its size, whatever the shape.
+const NONE = new THREE.DataTexture(new Uint8Array(4), 1, 1); NONE.needsUpdate = true;
+function papered(m) {
+  const u = m.userData.hang = { uPaper: { value: NONE }, uTile: { value: new THREE.Vector2(1, 1) } };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOwn, vOut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOwn = position; vOut = normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOwn, vOut; uniform sampler2D uPaper; uniform vec2 uTile;').replace('#include <map_fragment>', `#include <map_fragment>
+      { vec3 o = normalize(vOut), a = abs(o), dx = dFdx(vOwn), dy = dFdy(vOwn); vec2 q, qx, qy;
+        if (a.x > a.y && a.x > a.z) { float s = -sign(o.x); q = vec2(vOwn.z * s, vOwn.y); qx = dx.zy * vec2(s, 1.); qy = dy.zy * vec2(s, 1.); }
+        else if (a.y > a.z) { q = vec2(vOwn.x, -vOwn.z); qx = dx.xz * vec2(1., -1.); qy = dy.xz * vec2(1., -1.); }
+        else { q = vec2(vOwn.x * sign(o.z), vOwn.y); qx = dx.xy * vec2(sign(o.z), 1.); qy = dy.xy * vec2(sign(o.z), 1.); }
+        vec4 paper = textureGrad(uPaper, q / uTile, qx / uTile, qy / uTile); diffuseColor.rgb = mix(diffuseColor.rgb, paper.rgb, paper.a); }`);
+  };
+}
+// paper: { id, size in cm, c: four colours }, or nothing to take it down
+export function setPaper(m, paper) {
+  const p = paper && paperBy(paper.id), u = m.userData.hang; if (!u) return;
+  m.userData.paper = p ? { id: paper.id, size: paper.size, c: [...paper.c] } : null;
+  u.uPaper.value = p ? patternTexture(p, paper.c) : NONE; if (p) u.uTile.value.set(paper.size * (p.drop ? 2 : 1), paper.size);
 }
 export function setPattern(m, key) {
   m.map = tex[key] || null;

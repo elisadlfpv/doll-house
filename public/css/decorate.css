@@ -1,0 +1,37 @@
+/* Decorating: the motif and wallpaper picker, the brush bar and the pattern maker */
+#scene.paint { cursor: crosshair; }
+.ui {
+  .pop[data-kind=decor] { display: flex; flex-direction: column; gap: 12px; width: 332px; max-height: min(640px, calc(100vh - 90px)); overflow: hidden; }
+  .tabs { display: flex; gap: 4px; background: var(--fill); border-radius: 14px; padding: 4px; } .tabs button { flex: 1; height: 34px; border-radius: 11px; color: var(--grey); } .tabs [aria-selected=true] { background: var(--card); color: var(--text); box-shadow: 0 1px 3px #0000001a; }
+  .sheet { overflow: auto; scrollbar-width: none; display: grid; gap: 8px; align-content: start; min-height: 0; } .sheet h2 { margin: 6px 4px 0; } .sheet > .quiet { justify-self: start; padding: 8px 4px; }
+  .motifs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .motifs button, .strip button { aspect-ratio: 1; border-radius: 12px; padding: 7px; display: grid; place-items: center; min-width: 0; }
+  .motifs img, .strip img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: scale .12s; min-height: 0; } .motifs button:hover img, .strip button:hover img { scale: 1.12; }
+  .papers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .paper { position: relative; } .paper > button:first-child, .papers .new { width: 100%; aspect-ratio: 1; border-radius: 14px; box-shadow: inset 0 0 0 1px #0000000f; } .paper > button:first-child:hover { box-shadow: inset 0 0 0 2px var(--text); }
+  .papers .new { display: grid; place-content: center; justify-items: center; gap: 6px; background: var(--fill); font-size: 13px; line-height: 1.2; padding: 6px; } .papers .new:hover { background: var(--press); }
+  .pencil { position: absolute; right: 6px; bottom: 6px; background: var(--card); border-radius: 99px; padding: 4px 10px; font-size: 12px; box-shadow: var(--float); }
+  .ways { display: flex; gap: 6px; } .ways button { display: grid; grid-template-columns: 1fr 1fr; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px #0000001a; flex: none; } .ways button:hover { scale: 1.08; } .ways button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text); }
+  .wells { display: flex; gap: 6px; } .wells label { width: 28px; height: 28px; border-radius: 9px; background: var(--c); box-shadow: inset 0 0 0 1px #0000001a; overflow: hidden; position: relative; cursor: pointer; flex: none; } .wells label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+  .wells input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .slide { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grey); } .slide span { width: 52px; flex: none; }
+  .slide input { appearance: none; flex: 1; min-width: 0; height: 24px; background: none; margin: 0; cursor: pointer; } .slide input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--press); } .slide input::-moz-range-track { height: 4px; border-radius: 4px; background: var(--press); }
+  .slide input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--text); } .slide input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--text); }
+
+  .bubble.stamp { gap: 8px; } .bubble .slide, .bubble .ways, .bubble .wells, .hung h2 { margin-inline: 7px; } .all { margin-left: auto; } .hung { display: grid; gap: 8px; border-top: 1px solid var(--hair); padding-top: 10px; } .hung .quiet { justify-self: start; margin-left: 7px; padding: 4px 0; }
+  .all::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.500px var(--grey); } .parts .all[aria-checked=true] { color: var(--text); } .all[aria-checked=true]::after { background: var(--text); box-shadow: none; }
+
+  .brush { position: fixed; left: 50%; bottom: 20px; translate: -50% 0; display: flex; align-items: center; gap: 16px; padding: 10px 12px; border-radius: 24px; background: var(--card); box-shadow: var(--float); max-width: calc(100vw - 28px); }
+  .brush strong { white-space: nowrap; } .held { width: 44px; height: 44px; border-radius: 14px; flex: none; } .brush .slide { width: 138px; } .brush .slide span { width: auto; } .go, .brush [data-done] { background: var(--text); color: #fff; } .go:hover, .brush [data-done]:hover { background: #3a3937; } .go:disabled { opacity: .4; }
+
+  .maker { position: fixed; left: 50%; top: 50%; translate: -50% -50%; width: 332px; max-height: calc(100vh - 24px); overflow: auto; scrollbar-width: none; background: var(--card); box-shadow: var(--float); border-radius: 28px; padding: 16px; display: grid; gap: 12px; touch-action: manipulation; }
+  .maker header, .maker footer, .knobs .line { display: flex; align-items: center; gap: 4px; } .maker header strong { flex: 1; font-size: 15px; } .maker footer span, .knobs .line span { flex: 1; } .maker footer { gap: 8px; } .maker footer .quiet { padding: 8px; }
+  .board { width: 300px; height: 300px; border-radius: 18px; position: relative; overflow: hidden; touch-action: none; cursor: grab; } .mark { position: absolute; transform: translate(-50%, -50%); border: 1.500px dashed #111110b0; border-radius: 8px; pointer-events: none; }
+  .strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; } .strip button { width: 48px; flex: none; } .knobs { display: grid; gap: 8px; min-height: 148px; align-content: start; } .knobs p { margin: 0; color: var(--grey); font-size: 13px; }
+}
+@media (max-width: 900px) {
+  .ui .brush { flex-wrap: wrap; gap: 8px 12px; width: 400px; bottom: 12px; }
+  .ui .brush strong { flex: 1; } .ui .brush [data-flip] { order: 1; } .ui .brush [data-done] { order: 1; } .ui .brush :is(.held, strong) { order: 0; }
+  .ui .brush .slide { order: 3; flex: 1 1 80px; min-width: 80px; flex-direction: column; align-items: stretch; gap: 0; } .ui .brush .slide span { font-size: 12px; } .ui .brush .slide input { flex: none; width: 100%; }
+  .ui .brush::before, .ui .brush::after { content: ""; flex: 0 0 100%; margin-top: -8px; order: 2; } .ui .brush::after { order: 4; }
+  .ui .brush .ways { order: 5; } .ui .brush .wells { order: 6; margin-left: auto; }
+  .ui .brush :is(.ways, .wells) { gap: 4px; } .ui .brush :is(.ways button, .wells label) { width: 26px; height: 26px; }
+}

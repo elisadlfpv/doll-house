@@ -1,6 +1,6 @@
 # Doll house
 
-An interactive three.js model of a real wooden dollhouse. Orbit it, walk inside, open the front, move the furniture and change the colours.
+An interactive three.js model of a real wooden dollhouse. Orbit it, walk inside, open the front, move the furniture, change the colours, and decorate it with wallpaper and painted motifs.
 
 ## Run it on a Mac
 
@@ -9,6 +9,7 @@ Double-click `start.command`, or run `ruby serve.rb` and open http://localhost:5
 ## Layout
 
 - `public/` is the whole website: plain HTML, CSS and JavaScript modules, with three.js included. There is no build step.
+- `public/js/motifs.js` draws every motif and wallpaper in code. `stamps.js` paints motifs onto walls and furniture. `ui/maker.js` is the pattern maker.
 - `wrangler.jsonc` tells Cloudflare to serve `public/`.
 - Everything outside `public/` stays off the website.
 
