@@ -18,7 +18,7 @@ export const HOUSE_PARTS = {
   gl: paint('Downstairs left walls', '#e9cf35'), gr: paint('Downstairs right walls', '#e9cf35'),
   fl: paint('Upstairs left walls', '#e9cf35'), fr: paint('Upstairs right walls', '#e9cf35'), attic: paint('Attic walls', '#e9cf35'),
   floor0: wood('Downstairs floor'), floor1: wood('Upstairs floor'), floor2: wood('Attic floor'), trim: wood('Base and trim', '#c18a4c'),
-  table: { label: 'Table top', color: '#cf9c5e', kind: 'table' },
+  grass: { label: 'Grass', color: '#86983a', kind: 'grass' },
 };
 
 export const ROOMS = [
@@ -29,7 +29,7 @@ export const ROOMS = [
   { id: 'attic', name: 'Attic', x0: -IN, x1: IN, y: F2, top: TOP },
 ].map(r => ({ z0: -D / 2 + T + .1, z1: D / 2 - 1.5, ...r }));
 export const FOOT = { x: W / 2, z: D / 2 };
-export const TABLE = { x: 88, z: 58 };
+export const GARDEN = { x: 88, z: 58 };
 
 const hole = (w, h, x, y, r = 0) => roundRect(w, h, r, x, y, THREE.Path);
 const winHole = (x, cy) => hole(6.3, 11.3, x, cy - 5.65);
@@ -53,8 +53,8 @@ export function buildHouse(colors = {}) {
   // flat skin facing +z, so each room can have its own wall colour
   const skin = (part, shape, x, y, z, ry = 0) => { const m = put(root, part, slab(shape, .12, 0), x, y, z); m.rotation.y = ry; m.castShadow = false; return m; };
 
-  // table
-  const table = put(root, 'table', rbox(TABLE.x * 2, 3, TABLE.z * 2, .8), 0, -3, 0); table.castShadow = false; table.userData.ground = true;
+  // what the pointer and the walker touch outside; the meadow itself is drawn by meadow.js
+  put(root, 'grass', new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2)).visible = false;
 
   // base and floors
   box(root, 'trim', W, .5, D, 0, 0, 0); box(root, 'floor0', W - .1, .75, D - .1, 0, F0 - .75, 0);

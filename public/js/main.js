@@ -7,7 +7,8 @@ import * as uiCurrent from './ui/current.js';
 import * as uiBar from './ui/bar.js';
 import * as uiSidebar from './ui/sidebar.js';
 import * as uiBubble from './ui/bubble.js';
-import { buildHouse, HOUSE_PARTS, ROOMS, FOOT, TABLE } from './house.js';
+import { buildMeadow } from './meadow.js';
+import { buildHouse, HOUSE_PARTS, ROOMS, FOOT, GARDEN } from './house.js';
 
 const $ = s => document.querySelector(s);
 const canvas = $('#scene'), root = $('#ui'), hintEl = $('#hint');
@@ -21,8 +22,8 @@ catch (e) { $('#loading').textContent = 'This browser could not start 3D graphic
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
 
-const scene = new THREE.Scene(); scene.background = new THREE.Color('#e9e2dc'); scene.fog = new THREE.Fog('#e9e2dc', 190, 420);
-const camera = new THREE.PerspectiveCamera(32, 1, .4, 700);
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#a9c6e6', 900, 16000);
+const camera = new THREE.PerspectiveCamera(32, 1, .4, 14000);
 const lights = target => {
   target.add(new THREE.HemisphereLight('#ffffff', '#ecd8c0', 2.5));
   const sun = new THREE.DirectionalLight('#fff3e0', 2.2); sun.position.set(-48, 92, 88); sun.castShadow = true;
@@ -39,7 +40,7 @@ let dirty = true; const touch = (shadows = true) => { dirty = true; if (shadows)
 controls.addEventListener('change', () => { dirty = true; });
 
 // ---------- state ----------
-let house, items = [], nextId = 1, selected = null, activePart = null; // selected: 'house' or an item
+let house, meadow, items = [], nextId = 1, selected = null, activePart = null; // selected: 'house' or an item
 const open = { left: 0, right: 0, door: 0, roof: 0 };
 const history = []; let current = '';
 
@@ -106,7 +107,7 @@ function settle(it, p) {
     if (room.id === 'attic') { const m = 3 + Math.max(0, 9.4 - u.h) * .95; z0 = Math.max(z0, -m); if (!open.roof) z1 = Math.min(z1, m); else if (u.h > 9.4) z0 = 3.2; }
     p.x = clamp(p.x, room.x0 + ex + .15, room.x1 - ex - .15); p.z = clamp(p.z, z0 + ez, z1 - ez + .3); y = room.y;
   } else {
-    p.x = clamp(p.x, -TABLE.x + ex, TABLE.x - ex); p.z = clamp(p.z, -TABLE.z + ez, TABLE.z - ez);
+    p.x = clamp(p.x, -GARDEN.x + ex, GARDEN.x - ex); p.z = clamp(p.z, -GARDEN.z + ez, GARDEN.z - ez);
     const gx = FOOT.x + ex + .3 - Math.abs(p.x), gz = FOOT.z + ez + .9 - Math.abs(p.z);
     if (gx > 0 && gz > 0) { if (gx < gz) p.x += Math.sign(p.x || 1) * gx; else p.z += Math.sign(p.z || 1) * gz; }
     y = 0;
@@ -139,7 +140,7 @@ function dragPoint(it, x, y) {
   const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld), [ex, ez] = extents(it);
   const p = hit.point.clone();
   if (Math.abs(n.y) < .7) { p.x += n.x * (ex + .1); p.z += n.z * (ez + .1); } else p.y += n.y * .05;
-  // aiming at the edge of a floor or of the dividing wall means 'in this room', not 'out on the table'
+  // aiming at the edge of a floor or of the dividing wall means 'in this room', not 'out on the grass'
   const part = hit.object.userData.part, level = { floor1: ROOMS[2].y, floor2: ROOMS[4].y }[part];
   if (level && Math.abs(n.y) < .7) { p.y = level + .1; p.z = hit.point.z - 2; }
   else if (ROOMS.some(r => r.id === part)) p.z = Math.min(p.z, FOOT.z - 1);
@@ -203,7 +204,7 @@ let animate = true;
 
 // ---------- camera: flying and walking ----------
 let fly = null, walking = null; const EYE = 7.5;
-const VIEWS = { house: { name: 'Whole house', t: [0, 23, 0], d: [-.05, .2, 1], r: 66 }, back: { name: 'Back', t: [0, 24, 0], d: [-.3, .25, -1], r: 50 }, side: { name: 'Side', t: [0, 24, 0], d: [1, .18, .12], r: 46 } };
+const VIEWS = { house: { name: 'Whole house', t: [0, 23, 0], d: [-.05, .07, 1], r: 66 }, back: { name: 'Back', t: [0, 24, 0], d: [-.3, .12, -1], r: 50 }, side: { name: 'Side', t: [0, 24, 0], d: [1, .1, .12], r: 46 } };
 for (const r of ROOMS) VIEWS[r.id] = { name: r.name, room: r, t: [(r.x0 + r.x1) / 2, r.y + (r.id === 'attic' ? 4 : 7), -2], d: [0, .16, 1], r: r.id === 'attic' ? 24 : (r.x1 - r.x0) / 2 + 2 };
 let focusRoom = null, lastView = 'house';
 function goTo(k, instant) {
@@ -242,7 +243,7 @@ function travel(dt) {
       STEP.set(0, 0, 0).addScaledVector(DIR, f).addScaledVector(SIDE, s).normalize().multiplyScalar(16 * dt);
       for (const ax of ['x', 'z']) { // one axis at a time, so you slide along walls
         const d = STEP[ax]; if (!d) continue; const dir = new THREE.Vector3(); dir[ax] = Math.sign(d); const low = camera.position.clone(); low.y -= 4;
-        if (!blocked(camera.position, dir, Math.abs(d) + 1.1) && !blocked(low, dir, Math.abs(d) + 1.1)) camera.position[ax] = clamp(camera.position[ax] + d, ax === 'x' ? -TABLE.x + 3 : -TABLE.z + 3, ax === 'x' ? TABLE.x - 3 : TABLE.z - 3);
+        if (!blocked(camera.position, dir, Math.abs(d) + 1.1) && !blocked(low, dir, Math.abs(d) + 1.1)) camera.position[ax] = clamp(camera.position[ax] + d, ax === 'x' ? -GARDEN.x + 3 : -GARDEN.z + 3, ax === 'x' ? GARDEN.x - 3 : GARDEN.z - 3);
       }
       dirty = true;
     }
@@ -379,28 +380,38 @@ const app = {
 function useVersion(name) {
   const first = !ui; root.className = 'ui-' + name; root.replaceChildren(); document.documentElement.dataset.ui = name;
   const mod = VERSIONS[name]; ui = mod.mount(root, app); $('#picker').value = name; try { localStorage.setItem(PICK, name); } catch { }
-  scene.background.set(mod.backdrop); scene.fog.color.set(mod.backdrop); document.documentElement.style.setProperty('--backdrop', mod.backdrop);
+  document.documentElement.style.setProperty('--backdrop', mod.backdrop);
   ui.render(); if (!first) { resize(); if (!walking) goTo(lastView, true); }
 }
 $('#picker').addEventListener('change', e => { useVersion(e.target.value); canvas.focus(); });
 addEventListener('resize', resize);
 
+// The grass moves about 30 times a second, unless the visitor prefers less motion or the computer is struggling.
+let blown = 0, slow = 0, still = false;
+function breeze(now, dt) {
+  if (calm || still || now - blown < 30) return;
+  slow = dt > .045 && document.hasFocus() ? slow + 1 : Math.max(0, slow - 1); blown = now;
+  if (slow > 60) { slow = 0; meadow.thin(); if (++breeze.cuts > 1) still = true; }
+  meadow.sway(now / 1000); dirty = true;
+}
+breeze.cuts = 0;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (animate) { animate = false; for (const k of Object.keys(open)) { const c = house.state[k], t = open[k]; if (c !== t) { const n = calm ? t : c < t ? Math.min(t, c + dt / .9) : Math.max(t, c - dt / .9); house.pose(k, n); if (n !== t) animate = true; touch(); } } }
   if (fly) { fly.t = calm ? 1 : Math.min(1, fly.t + dt / .9); const e = 1 - (1 - fly.t) ** 3; camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); if (fly.t === 1) fly = null; dirty = true; }
-  travel(dt); if (!walking) controls.update();
-  if (dirty) { dirty = false; renderer.render(scene, camera); ui.place?.(); }
+  travel(dt); if (!walking) { controls.update(); if (camera.position.y < 2.5) camera.position.y = 2.5; }
+  breeze(now, dt);
+  if (dirty) { dirty = false; meadow.press(items); renderer.render(scene, camera); ui.place?.(); }
 }
 
 try {
-  await loadTextures(); house = buildHouse(); scene.add(house.root); thumbnails();
+  await loadTextures(); house = buildHouse(); meadow = buildMeadow(house.mats.grass, FOOT); scene.add(house.root, meadow.root); thumbnails();
   let pick = new URLSearchParams(location.search).get('ui'); try { pick ||= localStorage.getItem(PICK); } catch { }
   useVersion(VERSIONS[pick] ? pick : 'bar'); resize();
   let saved = null; try { saved = JSON.parse(localStorage.getItem(SAVE)); } catch { }
   if (saved?.items) restore(saved); else { starter(); syncOpen(); }
   for (const k of Object.keys(open)) house.pose(k, open[k]);
   goTo('house', true); commit(); touch(); requestAnimationFrame(frame); $('#loading').classList.add('done');
-  window.dollhouse = { scene, camera, controls, house, get items() { return items; }, goTo, open, app, useVersion };
+  window.dollhouse = { renderer, scene, camera, controls, house, get items() { return items; }, goTo, open, app, useVersion };
 } catch (e) { $('#loading').textContent = 'Something went wrong while loading: ' + e.message; throw e; }

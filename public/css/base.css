@@ -14,7 +14,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 #loading.done { display: none; }
 
 /* temporary version picker */
-#picker { position: fixed; top: 16px; right: 16px; height: 32px; border: 0; background: none; color: var(--grey); font-size: 13px; text-align: right; cursor: pointer; border-radius: 8px; }
+#picker { position: fixed; top: 16px; right: 16px; height: 32px; border: 0; background: #fdfcfacc; color: var(--text); font-size: 13px; padding: 0 8px; cursor: pointer; border-radius: 8px; }
 #picker:hover { color: var(--text); }
 
 /* pieces shared by the three new versions */

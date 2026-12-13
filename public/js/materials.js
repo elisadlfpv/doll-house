@@ -51,7 +51,6 @@ export async function loadTextures() {
   jobs.push((async () => {
     const g = grain(await loadImage('textures/wood.jpg'));
     tex.wood = finish(new THREE.CanvasTexture(g), 13, 8);
-    tex.table = finish(new THREE.CanvasTexture(g), 30, 22);
   })());
   await Promise.all(jobs);
 }
@@ -60,7 +59,6 @@ export async function loadTextures() {
 export function makeMaterial(def) {
   const m = new THREE.MeshStandardMaterial({ color: def.color, roughness: def.kind === 'paint' ? .55 : def.kind === 'fabric' ? .95 : .7, metalness: 0 });
   if (def.kind === 'wood') m.map = tex.wood;
-  if (def.kind === 'table') m.map = tex.table;
   if (def.kind === 'fabric') setPattern(m, def.pattern || 'plain');
   return m;
 }
