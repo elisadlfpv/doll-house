@@ -1,0 +1,6 @@
+{
+  // Static site: Cloudflare serves public/ as it is. There is no build step and there are no secrets.
+  "name": "doll-house",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+}

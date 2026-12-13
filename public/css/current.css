@@ -1,0 +1,49 @@
+/* The first version of the UI, unchanged. */
+.ui-current {
+  --ink: #2c2440; --soft: #6d6480; --paper: #fffdf9; --line: #e6deea; --lilac: #efe4f3; --blue: #1c5ea3;
+  font: 500 14px/1.35 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: var(--ink);
+
+  .bar { position: fixed; top: 14px; left: 14px; display: flex; gap: 8px; flex-wrap: wrap; right: 290px; pointer-events: none; }
+  .group { display: flex; gap: 2px; background: var(--paper); border-radius: 12px; padding: 4px; pointer-events: auto; box-shadow: 0 1px 3px #2c244026; }
+  .group button, .group select { height: 34px; padding: 0 12px; border-radius: 9px; border: 0; background: none; white-space: nowrap; }
+  .group button:hover:not(:disabled), .group select:hover { background: #f6f0f7; }
+  .group button[aria-pressed=true] { background: var(--ink); color: #fff; }
+  .group button:disabled { color: #b5aebd; cursor: default; }
+
+  #panel { position: fixed; top: 14px; right: 14px; width: 262px; max-height: calc(100vh - 160px); display: flex; flex-direction: column; background: var(--paper); border-radius: 16px; box-shadow: 0 1px 3px #2c244026; overflow: hidden; }
+  #panel h1 { font-size: 17px; font-weight: 700; margin: 0; padding: 14px 16px 2px; }
+  #panel .note { color: var(--soft); font-size: 12.5px; margin: 0; padding: 0 16px 8px; }
+  .parts { overflow: auto; padding: 4px 8px; flex: 1 1 auto; min-height: 74px; }
+  .part { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 6px 8px; border-radius: 9px; }
+  .part:hover { background: #f8f3f9; } .part[aria-pressed=true] { background: var(--lilac); }
+  .part i { width: 22px; height: 22px; border-radius: 7px; flex: none; box-shadow: inset 0 0 0 1px #2c244022; background-size: cover; }
+  .pick { padding: 10px 16px 14px; border-top: 1px solid var(--line); flex: none; }
+  .pick h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: var(--soft); }
+  .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .swatches button { aspect-ratio: 1; border-radius: 8px; box-shadow: inset 0 0 0 1px #2c244022; padding: 0; }
+  .swatches button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .fabrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+  .fabrics button { aspect-ratio: 1; border-radius: 9px; background: #f6f4ef center/cover; box-shadow: inset 0 0 0 1px #2c244022; }
+  .fabrics button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .row input[type=color] { width: 46px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .row label { display: flex; align-items: center; gap: 8px; }
+  .link { color: var(--blue); padding: 4px 0; } .link:hover { text-decoration: underline; }
+  input[type=range] { width: 130px; accent-color: var(--ink); }
+
+  #tools { position: fixed; left: 0; top: 0; display: flex; gap: 2px; padding: 4px; background: var(--ink); border-radius: 12px; }
+  #tools button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; color: #fff; }
+  #tools button:hover { background: #ffffff26; }
+  #tools svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  #tray { position: fixed; left: 14px; right: 14px; bottom: 14px; display: flex; gap: 4px; padding: 8px; overflow-x: auto; background: var(--paper); border-radius: 16px; box-shadow: 0 1px 3px #2c244026; scrollbar-width: thin; }
+  #tray button { flex: 0 0 92px; display: flex; flex-direction: column; align-items: center; padding: 4px 4px 6px; border-radius: 11px; font-size: 12px; line-height: 1.2; touch-action: pan-x; cursor: grab; }
+  #tray button:hover { background: #f8f3f9; }
+  #tray img { width: 72px; height: 64px; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+  @media (max-width: 760px) {
+    .bar { right: 14px; } #panel { top: auto; bottom: 140px; right: 14px; max-height: 42vh; width: 230px; }
+    .swatches { gap: 4px; }
+  }
+  &.walking #tray { display: none; } &.walking #panel { max-height: calc(100vh - 28px); }
+}
+[data-ui=current] #picker { right: 290px; }

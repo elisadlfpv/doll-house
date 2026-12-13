@@ -1,0 +1,15 @@
+.ui-bubble {
+  .corner { position: fixed; top: 16px; left: 16px; display: flex; gap: 8px; }
+  .corner .pill, .corner .round { height: 40px; background: var(--card); box-shadow: var(--float); } .corner .round { width: 40px; } .corner .pill { padding: 0 18px 0 13px; } .corner [data-walk] { padding: 0 18px; }
+  .corner button:hover, .corner [aria-expanded=true] { background: var(--press); }
+  .pop, .bubble { position: fixed; background: var(--card); box-shadow: var(--float); }
+  .pop { top: 66px; left: 16px; border-radius: 26px; padding: 14px; max-height: calc(100vh - 90px); overflow: auto; scrollbar-width: none; width: 312px; }
+  .things { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .rowy { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px; border-radius: 16px; text-align: left; } .rowy:hover { background: var(--fill); }
+  .rowy em { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); flex: none; } .rowy[aria-checked=true] em { background: var(--text); color: #fff; }
+  .rowy span { display: grid; gap: 2px; } .rowy small { color: var(--grey); font-size: 13px; }
+  .chips { flex-wrap: wrap; gap: 6px; padding: 12px 8px 6px; } .chip { height: 34px; padding: 0 12px; font-size: 13px; } .pop > .quiet { padding: 8px; }
+  .bubble { left: 0; top: 0; width: 290px; border-radius: 24px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .parts { display: flex; gap: 14px; overflow-x: auto; padding: 0 7px; } .parts button { color: var(--grey); white-space: nowrap; padding: 2px 0; } .parts button[aria-pressed=true] { color: var(--text); } .parts button:hover { color: var(--text); }
+  .fabrics { padding: 2px 7px; } .end { display: flex; align-items: center; margin: -2px 0 -4px; } .end .quiet { margin-left: auto; padding-right: 7px; } .end .quiet:first-child { margin-left: 7px; }
+}

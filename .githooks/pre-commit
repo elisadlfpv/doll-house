@@ -1,0 +1,27 @@
+#!/bin/sh
+# Stops a commit that looks like it contains something private.
+# Turn on once per clone: git config core.hooksPath .githooks
+bad=0
+say() { echo "Blocked: $1" >&2; bad=1; }
+
+case "$(git config user.email)" in
+  *@users.noreply.github.com) ;;
+  *) say "the commit email would be public. Use your GitHub noreply address." ;;
+esac
+
+secrets='-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abprs]-[A-Za-z0-9-]{10,}|(api[_-]?key|api[_-]?token|secret|password|passwd)["'"'"' ]*[:=] *["'"'"'][^"'"'"' ]{12,}'
+list=$(mktemp) && trap 'rm -f "$list"' EXIT
+git -c core.quotepath=off diff --cached --name-only --diff-filter=ACMR > "$list"
+
+while IFS= read -r f; do
+  lower=$(printf '%s' "$f" | tr 'A-Z' 'a-z')
+  case "${lower##*/}" in
+    .env.example|.dev.vars.example) ;;
+    .env|.env.*|.dev.vars|.dev.vars.*|*.pem|*.key|*.p12|*.pfx|id_rsa*|id_ed25519*|.netrc|.npmrc|credentials*.json|service-account*.json) say "$f is a credentials file." ;;
+    *.heic|*.mov|*.mp4|*.dng) say "$f is an original photo or video, which can contain your location." ;;
+    *.jpg|*.jpeg|*.png|*.webp) git show ":$f" | LC_ALL=C grep -aqE 'Exif|eXIf|EXIF' && say "$f has photo metadata, which can contain your location." ;;
+  esac
+  git show ":$f" | LC_ALL=C grep -aqiE -e "$secrets" && say "$f seems to contain a password, key or token."
+done < "$list"
+
+[ "$bad" = 0 ] || { echo "Nothing was committed." >&2; exit 1; }
